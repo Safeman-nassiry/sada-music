@@ -10,6 +10,7 @@ import com.sadamusic.player.model.ArtworkThemeMode
 import com.sadamusic.player.model.LibraryCategory
 import com.sadamusic.player.model.LibrarySnapshot
 import com.sadamusic.player.model.NavTab
+import com.sadamusic.player.model.PlayerVisualMode
 import com.sadamusic.player.model.Song
 import com.sadamusic.player.model.SortOrder
 import com.sadamusic.player.model.UserPlaylist
@@ -305,6 +306,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setArtworkThemeMode(mode: ArtworkThemeMode) {
         controller.updateSettings { it.copy(artworkThemeMode = mode) }
+    }
+
+    fun setPlayerVisualMode(mode: PlayerVisualMode) {
+        controller.updateSettings { it.copy(playerVisualMode = mode) }
     }
 
     fun setLivingAnimationEnabled(enabled: Boolean) {

@@ -31,6 +31,7 @@ class SadaPlaybackController(
     private val store: LocalStore,
     val artworkLoader: ArtworkLoader
 ) {
+    val spectrumAnalyzer = AudioSpectrumAnalyzer()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val _settings = MutableStateFlow(store.loadSettings())

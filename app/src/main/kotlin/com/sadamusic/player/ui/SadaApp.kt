@@ -86,6 +86,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sadamusic.player.audio.AudioSpectrumAnalyzer
 import com.sadamusic.player.data.ArtworkLoader
 import com.sadamusic.player.data.MediaSecurity
 import com.sadamusic.player.i18n.AppStrings
@@ -97,9 +98,11 @@ import com.sadamusic.player.model.LibrarySnapshot
 import com.sadamusic.player.model.MusicFolder
 import com.sadamusic.player.model.NavTab
 import com.sadamusic.player.model.PlaybackSnapshot
+import com.sadamusic.player.model.PlayerVisualMode
 import com.sadamusic.player.model.RepeatMode
 import com.sadamusic.player.model.Song
 import com.sadamusic.player.model.UserPlaylist
+import com.sadamusic.player.ui.components.AudioParticleSculpture
 import com.sadamusic.player.ui.components.LivingBackdrop
 import com.sadamusic.player.ui.components.SongArtworkBox
 import com.sadamusic.player.ui.theme.SadaTheme
@@ -219,6 +222,9 @@ fun SadaApp(
                                     snapshot = snapshot,
                                     artworkBitmap = currentArtwork,
                                     artworkLoader = viewModel.artworkLoader,
+                                    spectrumAnalyzer = viewModel.controller.spectrumAnalyzer,
+                                    visualMode = settings.playerVisualMode,
+                                    isVisualActive = !isSettingsOpen && !isQueueOpen && actionSong == null && !showSortSheet && !showNewPlaylistDialog,
                                     isFavorite = snapshot.currentSong?.let { favoriteIds.contains(it.id) } == true,
                                     onTogglePlay = { viewModel.controller.togglePlayPause() },
                                     onNext = { viewModel.controller.next() },
@@ -603,6 +609,9 @@ private fun PlayerScreen(
     snapshot: PlaybackSnapshot,
     artworkBitmap: Bitmap?,
     artworkLoader: ArtworkLoader,
+    spectrumAnalyzer: AudioSpectrumAnalyzer,
+    visualMode: PlayerVisualMode,
+    isVisualActive: Boolean,
     isFavorite: Boolean,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
@@ -619,6 +628,12 @@ private fun PlayerScreen(
     val song = snapshot.currentSong
     var isScrubbing by remember { mutableStateOf(false) }
     var scrubFraction by remember { mutableFloatStateOf(0f) }
+    var peekArtwork by remember(song?.id, visualMode) { mutableStateOf(false) }
+
+    val showArtwork = artworkBitmap != null && (
+        (visualMode == PlayerVisualMode.ARTWORK_WITH_3D_FALLBACK && !peekArtwork) ||
+            (visualMode == PlayerVisualMode.PARTICLE_3D && peekArtwork)
+        )
 
     val displayFraction = if (isScrubbing) scrubFraction else snapshot.progressFraction
     val displayPosMs = if (isScrubbing) (scrubFraction * snapshot.durationMs).toLong() else snapshot.positionMs
@@ -630,21 +645,49 @@ private fun PlayerScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Spacer(Modifier.weight(0.6f))
+        Spacer(Modifier.weight(0.35f))
 
-        // Crisp Minimalist Album Artwork Stage
-        SongArtworkBox(
-            song = song,
-            artworkLoader = artworkLoader,
-            theme = theme,
-            size = 264.dp,
-            cornerRadius = 22.dp,
-            decodePx = 512,
-            preloadedBitmap = artworkBitmap,
-            modifier = Modifier.clickable(enabled = song == null, onClick = onOpenLibrary)
-        )
+        // Open, frameless 3D Audio-Reactive Particle Sculpture directly over the living backdrop
+        // (Zero box, zero card, zero border, zero neon glow. Tap to peek album cover when available.)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(288.dp)
+                .clickable(
+                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    indication = null,
+                    onClick = {
+                        if (song == null) {
+                            onOpenLibrary()
+                        } else if (artworkBitmap != null) {
+                            peekArtwork = !peekArtwork
+                        }
+                    }
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            if (showArtwork) {
+                SongArtworkBox(
+                    song = song,
+                    artworkLoader = artworkLoader,
+                    theme = theme,
+                    size = 256.dp,
+                    cornerRadius = 22.dp,
+                    decodePx = 512,
+                    preloadedBitmap = artworkBitmap
+                )
+            } else {
+                AudioParticleSculpture(
+                    analyzer = spectrumAnalyzer,
+                    theme = theme,
+                    isPlaying = snapshot.isPlaying,
+                    isVisible = isVisualActive,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
 
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(14.dp))
 
         // Track Title & Artist Metadata
         Text(
