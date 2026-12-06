@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sada</string>
+    <string name="widget_capsule_name">Sada Capsule (4×1)</string>
+    <string name="widget_card_name">Sada Studio Card (4×2)</string>
+</resources>

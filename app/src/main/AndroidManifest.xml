@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- STRICTLY OFFLINE: Zero INTERNET or NETWORK permissions declared -->
+
+    <!-- Read local audio files (Scoped Storage compliant) -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+
+    <!-- Background local playback, lockscreen controls & notification -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:name=".SadaApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Sada"
+        android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Sada">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- Persistent Background Audio Playback Service (Media3 + MediaSession) -->
+        <service
+            android:name=".audio.SadaPlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <!-- Home Screen Widget 1: Minimalist Floating Capsule (4x1) -->
+        <receiver
+            android:name=".widget.SadaCapsuleWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_capsule_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.sadamusic.player.WIDGET_TOGGLE_PLAY" />
+                <action android:name="com.sadamusic.player.WIDGET_NEXT" />
+                <action android:name="com.sadamusic.player.WIDGET_PREV" />
+                <action android:name="com.sadamusic.player.WIDGET_SHUFFLE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sada_widget_capsule_info" />
+        </receiver>
+
+        <!-- Home Screen Widget 2: Minimalist Studio Card (4x2) -->
+        <receiver
+            android:name=".widget.SadaCardWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_card_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.sadamusic.player.WIDGET_TOGGLE_PLAY" />
+                <action android:name="com.sadamusic.player.WIDGET_NEXT" />
+                <action android:name="com.sadamusic.player.WIDGET_PREV" />
+                <action android:name="com.sadamusic.player.WIDGET_SHUFFLE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/sada_widget_card_info" />
+        </receiver>
+
+    </application>
+</manifest>
