@@ -103,6 +103,7 @@ import com.sadamusic.player.model.RepeatMode
 import com.sadamusic.player.model.Song
 import com.sadamusic.player.model.UserPlaylist
 import com.sadamusic.player.ui.components.AudioParticleSculpture
+import com.sadamusic.player.ui.components.HumanParticleSculpture
 import com.sadamusic.player.ui.components.LivingBackdrop
 import com.sadamusic.player.ui.components.SongArtworkBox
 import com.sadamusic.player.ui.theme.SadaTheme
@@ -632,7 +633,7 @@ private fun PlayerScreen(
 
     val showArtwork = artworkBitmap != null && (
         (visualMode == PlayerVisualMode.ARTWORK_WITH_3D_FALLBACK && !peekArtwork) ||
-            (visualMode == PlayerVisualMode.PARTICLE_3D && peekArtwork)
+            (visualMode != PlayerVisualMode.ARTWORK_WITH_3D_FALLBACK && peekArtwork)
         )
 
     val displayFraction = if (isScrubbing) scrubFraction else snapshot.progressFraction
@@ -642,17 +643,15 @@ private fun PlayerScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(Modifier.weight(0.35f))
-
-        // Open, frameless 3D Audio-Reactive Particle Sculpture directly over the living backdrop
-        // (Zero box, zero card, zero border, zero neon glow. Tap to peek album cover when available.)
+        // Flexible frameless 3D hero viewport: fills available space cleanly without ever
+        // pushing the Favorite/Speed/Sleep/Queue row onto the bottom navigation bar.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(288.dp)
+                .weight(1f)
+                .padding(top = 4.dp, bottom = 8.dp)
                 .clickable(
                     interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                     indication = null,
@@ -671,13 +670,21 @@ private fun PlayerScreen(
                     song = song,
                     artworkLoader = artworkLoader,
                     theme = theme,
-                    size = 256.dp,
+                    size = 240.dp,
                     cornerRadius = 22.dp,
                     decodePx = 512,
                     preloadedBitmap = artworkBitmap
                 )
-            } else {
+            } else if (visualMode == PlayerVisualMode.PARTICLE_3D) {
                 AudioParticleSculpture(
+                    analyzer = spectrumAnalyzer,
+                    theme = theme,
+                    isPlaying = snapshot.isPlaying,
+                    isVisible = isVisualActive,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                HumanParticleSculpture(
                     analyzer = spectrumAnalyzer,
                     theme = theme,
                     isPlaying = snapshot.isPlaying,
@@ -687,24 +694,22 @@ private fun PlayerScreen(
             }
         }
 
-        Spacer(Modifier.height(14.dp))
-
         // Track Title & Artist Metadata
         Text(
             text = song?.cleanTitle ?: strings.nothingPlaying,
             color = theme.text,
-            fontSize = 22.sp,
+            fontSize = 21.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
         Text(
             text = if (song != null) "${song.cleanArtist} · ${song.cleanAlbum}" else strings.selectTrackHint,
             color = theme.textMuted,
-            fontSize = 14.sp,
+            fontSize = 13.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
@@ -715,7 +720,7 @@ private fun PlayerScreen(
             if (song != null) MediaSecurity.formatAudioBadge(song.mimeType, song.bitrateKbps) else ""
         }
         if (codecBadge.isNotBlank()) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = codecBadge,
                 color = theme.textSubtle,
@@ -725,7 +730,7 @@ private fun PlayerScreen(
             )
         }
 
-        Spacer(Modifier.weight(0.5f))
+        Spacer(Modifier.height(10.dp))
 
         // Clean Scrubbable Timeline
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -772,7 +777,7 @@ private fun PlayerScreen(
             }
         }
 
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(10.dp))
 
         // Signature Chill-Style Minimalist Transport Controls
         Row(
@@ -837,11 +842,13 @@ private fun PlayerScreen(
             }
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(12.dp))
 
         // Calm Utility Row: Favorite · Speed · Sleep Timer · Queue
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 24.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {

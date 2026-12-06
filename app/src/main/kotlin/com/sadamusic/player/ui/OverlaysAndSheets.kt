@@ -217,10 +217,19 @@ fun SettingsOverlay(
 
                 SettingsRoute.APPEARANCE -> {
                     Column(verticalArrangement = Arrangement.spacedBy(20.dp), modifier = Modifier.padding(top = 8.dp)) {
-                        // Player Visual Mode (3D Particle Sculpture vs Cover Art / 3D fallback)
+                        // Player Visual Mode (3D Listener vs 3D Sphere vs Cover Art / 3D fallback)
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(strings.playerVisual, color = theme.text, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                SelectablePill(
+                                    label = strings.visualHuman3D,
+                                    selected = settings.playerVisualMode == PlayerVisualMode.HUMAN_3D,
+                                    theme = theme,
+                                    onClick = { viewModel.setPlayerVisualMode(PlayerVisualMode.HUMAN_3D) }
+                                )
                                 SelectablePill(
                                     label = strings.visualParticle3D,
                                     selected = settings.playerVisualMode == PlayerVisualMode.PARTICLE_3D,

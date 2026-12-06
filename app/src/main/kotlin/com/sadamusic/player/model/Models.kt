@@ -95,6 +95,7 @@ enum class ArtworkThemeMode {
 
 @Serializable
 enum class PlayerVisualMode {
+    HUMAN_3D,
     PARTICLE_3D,
     ARTWORK_WITH_3D_FALLBACK
 }
@@ -118,7 +119,7 @@ data class AppSettings(
     val themeId: String = "daylight",
     val dynamicArtworkTheme: Boolean = true,
     val artworkThemeMode: ArtworkThemeMode = ArtworkThemeMode.AUTO,
-    val playerVisualMode: PlayerVisualMode = PlayerVisualMode.PARTICLE_3D,
+    val playerVisualMode: PlayerVisualMode = PlayerVisualMode.HUMAN_3D,
     val livingAnimationEnabled: Boolean = true,
     val languageCode: String = "en",
     val minDurationSec: Int = 5,
